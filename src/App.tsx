@@ -13,7 +13,6 @@ function App() {
       style={{
         height: "100vh",
         width: "100vw",
-        maxWidth: 1125,
         overflow: "hidden",
       }}
     >
@@ -31,6 +30,8 @@ function App() {
           return (
             <DraggableWindow
               key={m.id}
+              x={m.x / 1.5}
+              y={m.y / 1.5}
               title=""
               onClose={() => {
                 setItems(

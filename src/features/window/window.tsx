@@ -36,7 +36,8 @@ const Window = ({
   const cachedRects = useRef<Record<string, DOMRect | undefined>>({});
   const compRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const currentSel = useRef({ x1: 0, y1: 0, x2: 0, y2: 0 });
-  const { add, updateItems, setItems, updatePropById, history } = useItems();
+  const { add, updateItems, setItems, updatePropById, history, find } =
+    useItems();
 
   useEffect(() => {
     setwindow(() => [...items]);
@@ -97,6 +98,7 @@ const Window = ({
   }) => {
     // cannot drop into itself
     if (dropto !== -1 && selectedIds.includes(String(dropto))) return;
+    const isFolder = dropto > -1 ? find(dropto) : null;
 
     const items = e.dataTransfer.getData("datatransfer");
     const jsoned = JSON.parse(items);
@@ -114,10 +116,23 @@ const Window = ({
     updateItems(
       dropto,
       jsoned.selected.map((x) => {
+        const newx = e.clientX - left - x.xoffset;
+        const newy = e.clientY - top - x.yoffset;
+
         return {
           ...x,
-          x: Math.max(0, e.clientX - left - x.xoffset),
-          y: Math.max(0, e.clientY - top - x.yoffset),
+          x: Math.max(
+            0,
+            isFolder && isFolder.type === "folder" && !isFolder.open
+              ? Math.abs(isFolder.x - newx)
+              : newx,
+          ),
+          y: Math.max(
+            0,
+            isFolder && isFolder.type === "folder" && !isFolder.open
+              ? Math.abs(isFolder.y - newy)
+              : newy,
+          ),
         };
       }),
     );
@@ -166,6 +181,7 @@ const Window = ({
           box.style.top = `${yy1}px`;
           box.style.width = `${xx2 - xx1}px`;
           box.style.height = `${yy2 - yy1}px`;
+          box.style.opacity = "1";
         }
 
         // Store current selection bounds
@@ -224,6 +240,7 @@ const Window = ({
             box.style.width = "0px";
             box.style.height = "0px";
             box.style.display = "block";
+            box.style.opacity = "0";
           }
         }
       }}

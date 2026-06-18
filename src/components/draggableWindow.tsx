@@ -50,10 +50,14 @@ const Dots = ({
 export default function DraggableWindow({
   onClose,
   title = "",
+  x = 50,
+  y = 50,
   children,
 }: {
   onClose?: () => void;
   title?: string;
+  x?: number;
+  y?: number;
   children?: any;
 }) {
   const winRef = useRef<HTMLDivElement>(null);
@@ -162,7 +166,7 @@ export default function DraggableWindow({
   );
 
   return (
-    <div ref={winRef} style={styles.window}>
+    <div ref={winRef} style={{ ...styles.window, left: x, top: y }}>
       <div onMouseDown={onTitlebarMouseDown} style={styles.titlebar}>
         {/* <div style={styles.dots}>
           <div
@@ -209,8 +213,8 @@ const handleStyle = (
 const styles = {
   window: {
     position: "absolute" as const,
-    left: 60,
-    top: 60,
+    left: 0,
+    top: 0,
     height: 400,
     width: 350,
     minWidth: 280,
